@@ -220,7 +220,7 @@ void main() {
     String origin,
     String path,
     Map<String, String> fields, {
-    String? textField,
+    required String textField,
   }) {
     final mustEqual = {
       for (final MapEntry(:key, :value) in fields.entries)
@@ -229,13 +229,10 @@ void main() {
     return RepliesWithPinnedBodyFields.at(
       origin: Origin.parse(origin)!,
       path: WebPath.parse(path)!,
-      pinned: switch (textField) {
-        final text? => PinnedBodyFields.pinning(
-          mustEqual,
-          textField: BodyFieldName.parse(text)!,
-        ),
-        null => PinnedBodyFields.pinningOnly(mustEqual),
-      }!,
+      pinned: PinnedBodyFields.pinning(
+        mustEqual,
+        textField: BodyFieldName.parse(textField)!,
+      )!,
     )!;
   }
 
@@ -245,14 +242,6 @@ void main() {
       RepliesThroughDriverToAddress(
         AddressInExternalSystem.parse('whatsapp-group:120363@g.us')!,
       ),
-      // No text field: WhatsApp's text goes in the nested `text.body`, which
-      // pinned fields can't name, so is_conversation_vocabulary 0.5.0 records
-      // this conversation but can't send a reply to it.
-      pinned('https://graph.facebook.com', '/v27.0/106540352242922/messages', {
-        'messaging_product': 'whatsapp',
-        'recipient_type': 'individual',
-        'to': '61400000000',
-      }),
       pinned('https://slack.com', '/api/chat.postMessage', {
         'channel': 'C0123ABCD',
         'thread_ts': '1700000000.000100',
@@ -519,7 +508,7 @@ void main() {
         'replyEndpoint': encodeReplyEndpoint(
           pinned('https://slack.com', '/api/chat.postMessage', {
             'channel': 'C1',
-          }),
+          }, textField: 'text'),
         ).asUncheckedMap(),
       }),
       // The one copy, inside the event, that isn't an endpoint: on a start,
