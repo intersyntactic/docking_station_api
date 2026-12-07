@@ -26,7 +26,7 @@ import 'decision_wire_test.dart' show event, makeup, said, translatedEvents;
 /// subclass other than it, and a catch that binds an exception of any other
 /// type, so could pass its message on.
 List<String> refusalBreaks(String source) {
-  final unit = parseString(content: source, throwIfDiagnostics: false).unit;
+  final unit = parseString(content: source, throwIfDiagnostics: true).unit;
   final found = <String>[];
   unit.accept(_RefusalBreakFinder(found));
   return found;
@@ -52,22 +52,19 @@ final class _RefusalBreakFinder extends RecursiveAstVisitor<void> {
     }
   }
 
-  // Without `new` or `const`, the unresolved tree reads a construction as a
-  // call: `FormatException(...)`, `RefusalHoldingNoSentText._(...)`, or
-  // through an import prefix `core.FormatException(...)`, where the class
-  // is the method's name. So both names are checked.
+  // Without `new` or `const`, the unresolved tree holds the class as an
+  // identifier, in a call (`FormatException(...)`, `checked.X.at(...)`) or
+  // a tear-off (`X.new`), so any use of the name counts, except where it
+  // declares a constructor, names an import, or is a doc reference.
   @override
-  void visitMethodInvocation(MethodInvocation node) {
-    switch (node.target) {
-      case null:
-        _built(node.methodName.name, node);
-      case SimpleIdentifier(:final name):
-        _built(name, node);
-        _built(node.methodName.name, node);
-      case PrefixedIdentifier(:final identifier):
-        _built(identifier.name, node);
-    }
-    super.visitMethodInvocation(node);
+  void visitSimpleIdentifier(SimpleIdentifier node) {
+    final declares = switch (node.parent) {
+      ConstructorDeclaration(:final typeName) => typeName == node,
+      CommentReference() || Combinator() => true,
+      _ => false,
+    };
+    if (!declares) _built(node.name, node);
+    super.visitSimpleIdentifier(node);
   }
 
   // Unresolved, `const JsonFieldException.at(...)` reads the class as an
@@ -192,21 +189,28 @@ void main() {
     );
   });
 
-  test('the finder sees every spelling of building an exception', () {
-    final spellings = [
-      for (final keyword in ['', 'new ', 'const '])
-        for (final prefix in ['', 'checked.'])
-          for (final constructor in ['', '.at'])
-            '$keyword${prefix}JsonFieldException$constructor(a, b)',
-    ];
-    expect(spellings, hasLength(12));
-    expect([
-      for (final spelling in spellings)
-        if (!refusalBreaks('f() => $spelling;')
-            .contains('JsonFieldException built in f'))
-          spelling,
-    ], isEmpty);
-  });
+  test(
+    'the finder sees every spelling of building or tearing off an exception',
+    () {
+      final spellings = [
+        for (final keyword in ['', 'new ', 'const '])
+          for (final prefix in ['', 'checked.'])
+            for (final constructor in ['', '.at'])
+              '$keyword${prefix}JsonFieldException$constructor(a, b)',
+      ];
+      spellings.addAll([
+        'JsonFieldException.at',
+        'checked.JsonFieldException.at',
+        'JsonFieldException.new',
+      ]);
+      expect([
+        for (final spelling in spellings)
+          if (!refusalBreaks('f() => $spelling;')
+              .contains('JsonFieldException built in f'))
+            spelling,
+      ], isEmpty);
+    },
+  );
 
   test('the choice key list a refusal names is the keys a choice writes', () {
     expect(
