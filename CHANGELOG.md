@@ -2,12 +2,27 @@ Each version is tagged `is_docking_station_api-vX.Y.Z` on the commit it is
 published from. Versions up to 0.3.0 were published as
 `is_admission_vocabulary` and are tagged `is_admission_vocabulary-vX.Y.Z`.
 
+## 0.23.0
+
+On is_logbook_format ^0.5.0 (from ^0.4.0) and is_relayed_event_vocabulary
+^0.4.0 (from ^0.3.0), for the cutover onto format 0.5.0. It can be held
+only beside packages that are also on format ^0.5.0.
+
+- Breaking: `RelayedEventSource`, `RelayedEvent` and `EventKey` now come
+  from is_relayed_event_vocabulary 0.4.0. A package that names them moves
+  to ^0.4.0 with this one. Nothing those types do changed.
+- is_logbook_format 0.5.0 renames the driver pool vocabulary to driver
+  vocabulary and drops the data the kind-may-not-follow and once-kind-again
+  refusals carried. This package imports only `Kind` and uses none of the
+  renamed kinds.
+- No change to any wire this package writes.
+
 ## 0.22.0
 
 On is_conversation_vocabulary ^0.6.0 (from ^0.5.0), is_logbook_format
-^0.4.0 (from ^0.3.0) and is_relayed_event_vocabulary ^0.3.0 (from ^0.2.0),
-so a package can depend on this one and on is_airlock_api 0.33 together.
-Deploy together:
+^0.4.0 (from ^0.3.0) and is_relayed_event_vocabulary ^0.3.0 (from ^0.2.0).
+is_airlock_api 0.33 is on is_logbook_format ^0.3.0, so it can't be held
+beside this version. Deploy together:
 modules and the airlock on conversation 0.6.0 go out in one window, on a
 new logbook.
 
