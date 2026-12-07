@@ -4,7 +4,7 @@ description: >-
   to speak with it. The events a module translates for it, the decisions
   it records, and how both are encoded in the logbook.
 version: 0.21.0
-repository: https://github.com/intersyntactic/docking_station/tree/main/docking_station_api
+repository: https://github.com/intersyntactic/docking_station_api
 
 environment:
   sdk: ^3.13.0
