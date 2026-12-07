@@ -64,6 +64,8 @@ final class _RefusalBreakFinder extends RecursiveAstVisitor<void> {
       case SimpleIdentifier(:final name):
         _built(name, node);
         _built(node.methodName.name, node);
+      case PrefixedIdentifier(:final identifier):
+        _built(identifier.name, node);
     }
     super.visitMethodInvocation(node);
   }
@@ -188,6 +190,22 @@ void main() {
         'Leaky extends FormatException',
       ],
     );
+  });
+
+  test('the finder sees every spelling of building an exception', () {
+    final spellings = [
+      for (final keyword in ['', 'new ', 'const '])
+        for (final prefix in ['', 'checked.'])
+          for (final constructor in ['', '.at'])
+            '$keyword${prefix}JsonFieldException$constructor(a, b)',
+    ];
+    expect(spellings, hasLength(12));
+    expect([
+      for (final spelling in spellings)
+        if (!refusalBreaks('f() => $spelling;')
+            .contains('JsonFieldException built in f'))
+          spelling,
+    ], isEmpty);
   });
 
   test('the choice key list a refusal names is the keys a choice writes', () {
