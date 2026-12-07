@@ -2,6 +2,34 @@ Each version is tagged `is_docking_station_api-vX.Y.Z` on the commit it is
 published from. Versions up to 0.3.0 were published as
 `is_admission_vocabulary` and are tagged `is_admission_vocabulary-vX.Y.Z`.
 
+## 0.22.0
+
+On is_conversation_vocabulary ^0.6.0 (from ^0.5.0), is_logbook_format
+^0.4.0 (from ^0.3.0) and is_relayed_event_vocabulary ^0.3.0 (from ^0.2.0),
+so a package can depend on this one and on is_airlock_api 0.33 together.
+Deploy together:
+modules and the airlock on conversation 0.6.0 go out in one window, on a
+new logbook.
+
+- Breaking: every reply endpoint this package reads or writes comes from
+  conversation 0.6.0. A pinned-body endpoint always has a text field, so a
+  decision recording a pinned endpoint with `"textField": null` (which
+  0.5.x wrote for a conversation pinned only, such as WhatsApp Cloud's) is
+  refused. A module whose text goes in a nested field emits no reply
+  endpoint instead.
+- Breaking: a source message id is 1 to 512 printable ASCII characters
+  other than space. An event or decision naming one outside that is
+  refused, as any unreadable id already was.
+- Breaking: `RelayedEventSource`, `RelayedEvent` and `EventKey` now come
+  from is_relayed_event_vocabulary 0.3.0. A package that names them moves
+  to ^0.3.0 with this one. Nothing those types do changed.
+- is_logbook_format 0.4.0 renames `driverReleaseExpected` and
+  `wrongRelease`, drops `dispatchThroughLogbookStarted`, and adds two write
+  refusals and a `RefusalWithoutDetail` case. This package uses none of
+  them.
+- The package's repository is now
+  https://github.com/intersyntactic/docking_station_api.
+
 ## 0.21.0
 
 On is_logbook_format ^0.3.0 (from ^0.2.0) and is_relayed_event_vocabulary
