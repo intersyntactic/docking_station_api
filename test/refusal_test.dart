@@ -68,9 +68,13 @@ final class _RefusalBreakFinder extends RecursiveAstVisitor<void> {
     super.visitMethodInvocation(node);
   }
 
+  // Unresolved, `const JsonFieldException.at(...)` reads the class as an
+  // import prefix and `at` as the type, so the prefix is checked too.
   @override
   void visitInstanceCreationExpression(InstanceCreationExpression node) {
-    _built(node.constructorName.type.name.lexeme, node);
+    final type = node.constructorName.type;
+    if (type.importPrefix case final prefix?) _built(prefix.name.lexeme, node);
+    _built(type.name.lexeme, node);
     super.visitInstanceCreationExpression(node);
   }
 
@@ -157,6 +161,8 @@ void main() {
         f() => FormatException('a');
         g() => new FormatException('b');
         h() => const JsonFieldException('c', 'd');
+        n() => JsonFieldException.at(path, 'w');
+        o() => const JsonFieldException.at(path, 'w');
         p() => core.FormatException('p');
         q() => new core.FormatException('q');
         i() => RefusalHoldingNoSentText._('e', 'f');
@@ -172,6 +178,8 @@ void main() {
         'FormatException built in f',
         'FormatException built in g',
         'JsonFieldException built in h',
+        'JsonFieldException built in n',
+        'JsonFieldException built in o',
         'FormatException built in p',
         'FormatException built in q',
         'RefusalHoldingNoSentText built in i',
