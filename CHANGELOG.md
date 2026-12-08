@@ -2,6 +2,16 @@ Each version is tagged `is_docking_station_api-vX.Y.Z` on the commit it is
 published from. Versions up to 0.3.0 were published as
 `is_admission_vocabulary` and are tagged `is_admission_vocabulary-vX.Y.Z`.
 
+## 0.26.0
+
+On is_conversation_vocabulary ^0.9.0 (from ^0.8.0), for the checked_json
+0.6 window's pin list. It can be held only beside packages that are also on
+conversation ^0.9.0.
+
+- Breaking only in that range: this package names no type whose printing
+  changed (`ReplyText` and `GrantedReplyKey` now print their length, not
+  their text), and no wire changed.
+
 ## 0.25.0
 
 The api half of running a module's translator as its own program, from the
