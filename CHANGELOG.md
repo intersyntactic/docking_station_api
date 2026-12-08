@@ -6,13 +6,15 @@ published from. Versions up to 0.3.0 were published as
 
 On checked_json ^0.6.0 (from ^0.5.0), with the vocabularies that moved to
 it: is_shapes ^0.8.0, is_annotation_shapes ^0.8.0,
-is_conversation_vocabulary ^0.7.0, is_model_vocabulary ^0.7.0 and
-is_relayed_event_vocabulary ^0.5.0. It can be held only beside packages
+is_conversation_vocabulary ^0.8.0, is_model_vocabulary ^0.7.0 and
+is_relayed_event_vocabulary ^0.6.0. It can be held only beside packages
 that are also on checked_json ^0.6.0.
 
 - Breaking: every type this package takes from those vocabularies now
   comes from their new versions. A package that names them moves with
   this one.
+- Breaking: an `EventKey` is 1 to 600 printable ASCII characters other
+  than space. An event or decision naming one outside that is refused.
 - A refusal from checked_json names the whole path to the field it
   refuses. This package builds no `JsonFieldException` itself.
 - No change to any wire this package writes.
