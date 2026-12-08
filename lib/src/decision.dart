@@ -420,8 +420,8 @@ final class TrajectoryClosedByOperator extends TrajectoryClosed {
 ///
 ///     {"event": <hex>, "by": <who>, "why": <case>, ...the case's own fields}
 ///
-/// `<case>` is `no-translator-for-source`, `translator-found-nothing`,
-/// `duplicate-event`, `address-not-admitted-to-mission`,
+/// `<case>` is `translator-found-nothing`, `relayed-event-unreadable`,
+/// `event-before-module-started`, `answer-unreadable`, `duplicate-event`, `address-not-admitted-to-mission`,
 /// `said-starts-no-turn`, `judged-message-has-no-trajectory`,
 /// `settings-choice-has-no-trajectory`,
 /// `close-asked-for-trajectory-not-open-at-address` or
@@ -434,16 +434,28 @@ sealed class EventNotAdmittedToMission extends AdmissionDecision
   final ObjectId event;
 }
 
-/// No translator takes the event's source, or its body is not what a relay
-/// records. A source whose module has no translator yet has its events
-/// not admitted, so a translator added later starts from the events after it.
-final class NoTranslatorForSource extends EventNotAdmittedToMission {
-  const NoTranslatorForSource(super.event, {required super.by});
-}
-
 /// The module's translator found nothing to admit.
 final class TranslatorFoundNothing extends EventNotAdmittedToMission {
   const TranslatorFoundNothing(super.event, {required super.by});
+}
+
+/// The relayed event can't be read: its relay's envelope isn't what a relay
+/// records, or its module's translator said the body is one no version of
+/// it reads. Nothing of the event, nor why, is kept.
+final class RelayedEventUnreadable extends EventNotAdmittedToMission {
+  const RelayedEventUnreadable(super.event, {required super.by});
+}
+
+/// The event came before its module's translator program started, which
+/// answers it so and never translates it.
+final class EventBeforeModuleStarted extends EventNotAdmittedToMission {
+  const EventBeforeModuleStarted(super.event, {required super.by});
+}
+
+/// A module's answer the station can't read. [event] names the answer's
+/// entry, not the relayed event it answers, which is the answer's previous.
+final class AnswerUnreadable extends EventNotAdmittedToMission {
+  const AnswerUnreadable(super.event, {required super.by});
 }
 
 /// An event a translator named by its key, not admitted. A key is decided once,

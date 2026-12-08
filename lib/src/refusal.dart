@@ -49,7 +49,11 @@ enum RefusedPart {
   joiners('joiners', 'a list of actor ids'),
   joinersNonEmpty('joiners', 'a list of one or more'),
   conversationKind('conversationKind', 'a conversation kind'),
-  forTheAgent('forTheAgent', 'whether for the agent');
+  forTheAgent('forTheAgent', 'whether for the agent'),
+  answerFields('answer', 'exactly `build` and one of `translated` or `case`'),
+  answerBuild('build', 'a build id'),
+  answerTranslated('translated', 'a JSON object'),
+  answerCase('case', 'an answer case');
 
   const RefusedPart(this.field, this.wanted);
 

@@ -29,10 +29,10 @@ import 'call_settings_chosen.dart' show HowCallSettingsWereChosen;
 import 'whether_for_the_agent.dart';
 
 /// A module's translator of its relay's events into the docking station's
-/// terms: one [TranslatedEvent] per event, carrying state from one event to
-/// the next. The docking station starts from [start] and calls [step] with
-/// each event from [source], in the logbook's order, keeping only the state
-/// it returns.
+/// terms: one [StepTaken] per event, carrying state from one event to the
+/// next. The docking station starts from [start] and calls [step] with each
+/// event from [source], in the logbook's order, keeping only the state an
+/// [EventTranslated] returns.
 ///
 /// [S] is the module's own, and the docking station never looks inside it. It
 /// is there for what a translation needs from earlier events: a quote's
@@ -53,8 +53,61 @@ abstract interface class TranslatesRelayedEvents<S> {
   /// The state before any event.
   S get start;
 
-  /// [event] translated, after every earlier one from [source] has been.
-  (S, TranslatedEvent) step(S state, RelayedEvent event);
+  /// [event] translated, after every earlier one from [source] has been. A
+  /// pure function of [state] and [event]: a throw is a bug in the
+  /// translator, never how it says it can't read an event.
+  StepTaken<S> step(S state, RelayedEvent event);
+}
+
+/// What [TranslatesRelayedEvents.step] made of one event: translated
+/// ([EventTranslated]), a body this translator will never read
+/// ([EventUnreadable]), or one only a newer translator can read
+/// ([TranslatorBehindRelay]).
+sealed class StepTaken<S> {
+  const StepTaken();
+}
+
+/// The event translated, and the state after it.
+final class EventTranslated<S> extends StepTaken<S> {
+  const EventTranslated(this.state, this.event);
+
+  final S state;
+
+  final TranslatedEvent event;
+}
+
+/// The event's body can't be read by this translator, nor by any version of
+/// it: bytes no relay of its source writes. It is decided once, not
+/// admitted, like [NothingToAdmit], and the state stays as it was, since
+/// the translator read nothing. It carries no reason, so nothing of the
+/// body can reach the logbook through it.
+final class EventUnreadable<S> extends StepTaken<S> {
+  const EventUnreadable();
+}
+
+/// The event names a version of its source's wire, [eventVersion], newer
+/// than the one this translator reads, [readsVersion]: a newer translator
+/// can read it, so nothing may decide it yet. Whoever steps the translator
+/// stops at this event until a translator that reads it is deployed, and
+/// keeps no state for it.
+final class TranslatorBehindRelay<S> extends StepTaken<S> {
+  const TranslatorBehindRelay._(this.readsVersion, this.eventVersion);
+
+  /// A translator reading [readsVersion] behind an event at [eventVersion];
+  /// null unless [eventVersion] is the newer, since an event older than
+  /// every version a translator reads is [EventUnreadable].
+  static TranslatorBehindRelay<S>? of<S>({
+    required int readsVersion,
+    required int eventVersion,
+  }) => eventVersion > readsVersion
+      ? TranslatorBehindRelay._(readsVersion, eventVersion)
+      : null;
+
+  /// The newest version of the wire this translator reads.
+  final int readsVersion;
+
+  /// The version the event says it is.
+  final int eventVersion;
 }
 
 /// What one event is: something said ([MessageSaid]), a change to an

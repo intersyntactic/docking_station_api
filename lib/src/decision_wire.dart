@@ -89,8 +89,10 @@ import 'translated_event_wire.dart';
           json['of'] = of.hex;
         case ChangeToUnadmittedMessage(:final message):
           json['message'] = message.value;
-        case NoTranslatorForSource() ||
-            TranslatorFoundNothing() ||
+        case TranslatorFoundNothing() ||
+            RelayedEventUnreadable() ||
+            EventBeforeModuleStarted() ||
+            AnswerUnreadable() ||
             AddressNotAdmittedToMission() ||
             SaidStartsNoTurn() ||
             JudgedMessageHasNoTrajectory() ||
@@ -123,8 +125,10 @@ String _why(EventNotAdmittedToMission declined) =>
 
 /// Why an event was not admitted, as the `why` field writes it.
 enum _NotAdmittedWhy {
-  noTranslatorForSource('no-translator-for-source'),
   translatorFoundNothing('translator-found-nothing'),
+  relayedEventUnreadable('relayed-event-unreadable'),
+  eventBeforeModuleStarted('event-before-module-started'),
+  answerUnreadable('answer-unreadable'),
   duplicateEvent('duplicate-event'),
   addressNotAdmittedToMission('address-not-admitted-to-mission'),
   saidStartsNoTurn('said-starts-no-turn'),
@@ -146,8 +150,10 @@ enum _NotAdmittedWhy {
 
   static _NotAdmittedWhy of(EventNotAdmittedToMission declined) =>
       switch (declined) {
-        NoTranslatorForSource() => noTranslatorForSource,
         TranslatorFoundNothing() => translatorFoundNothing,
+        RelayedEventUnreadable() => relayedEventUnreadable,
+        EventBeforeModuleStarted() => eventBeforeModuleStarted,
+        AnswerUnreadable() => answerUnreadable,
         DuplicateEvent() => duplicateEvent,
         AddressNotAdmittedToMission() => addressNotAdmittedToMission,
         SaidStartsNoTurn() => saidStartsNoTurn,
@@ -359,14 +365,22 @@ EventNotAdmittedToMission? _notAdmitted(
 ) {
   final why = _read(json.raw('why'), _NotAdmittedWhy.parse);
   if (why == null) return null;
-  // The two reasons with no address: the event never became one.
-  if (why
-      case _NotAdmittedWhy.noTranslatorForSource ||
-          _NotAdmittedWhy.translatorFoundNothing) {
-    if (json.keys.length != 3) return null;
-    return why == _NotAdmittedWhy.noTranslatorForSource
-        ? NoTranslatorForSource(event, by: by)
-        : TranslatorFoundNothing(event, by: by);
+  // The reasons with no address: the event never became one.
+  final unaddressed = switch (why) {
+    _NotAdmittedWhy.translatorFoundNothing => TranslatorFoundNothing.new,
+    _NotAdmittedWhy.relayedEventUnreadable => RelayedEventUnreadable.new,
+    _NotAdmittedWhy.eventBeforeModuleStarted => EventBeforeModuleStarted.new,
+    _NotAdmittedWhy.answerUnreadable => AnswerUnreadable.new,
+    _NotAdmittedWhy.duplicateEvent ||
+    _NotAdmittedWhy.addressNotAdmittedToMission ||
+    _NotAdmittedWhy.saidStartsNoTurn ||
+    _NotAdmittedWhy.judgedMessageHasNoTrajectory ||
+    _NotAdmittedWhy.settingsChoiceHasNoTrajectory ||
+    _NotAdmittedWhy.closeAskedForTrajectoryNotOpenAtAddress ||
+    _NotAdmittedWhy.changeToUnadmittedMessage => null,
+  };
+  if (unaddressed != null) {
+    return json.keys.length == 3 ? unaddressed(event, by: by) : null;
   }
   final addressInExternalSystem = _read(
     json.raw('addressInExternalSystem'),
@@ -375,8 +389,10 @@ EventNotAdmittedToMission? _notAdmitted(
   final key = _read(json.raw('key'), EventKey.parse);
   if (addressInExternalSystem == null || key == null) return null;
   switch (why) {
-    case _NotAdmittedWhy.noTranslatorForSource ||
-        _NotAdmittedWhy.translatorFoundNothing:
+    case _NotAdmittedWhy.translatorFoundNothing ||
+        _NotAdmittedWhy.relayedEventUnreadable ||
+        _NotAdmittedWhy.eventBeforeModuleStarted ||
+        _NotAdmittedWhy.answerUnreadable:
       return null;
     case _NotAdmittedWhy.duplicateEvent:
       final of = _read(json.raw('of'), ObjectId.parse);
