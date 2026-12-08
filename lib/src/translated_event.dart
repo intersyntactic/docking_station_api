@@ -81,6 +81,11 @@ final class EventTranslated<S> extends StepTaken<S> {
 /// admitted, like [NothingToAdmit], and the state stays as it was, since
 /// the translator read nothing. It carries no reason, so nothing of the
 /// body can reach the logbook through it.
+///
+/// Never the answer for an event on an older version of the wire that is
+/// still in the log: a translator keeps reading every such version, since
+/// an older event called unreadable is a live message dropped, as one
+/// relayed just before a translator-first deploy would be.
 final class EventUnreadable<S> extends StepTaken<S> {
   const EventUnreadable();
 }
@@ -93,9 +98,10 @@ final class EventUnreadable<S> extends StepTaken<S> {
 final class TranslatorBehindRelay<S> extends StepTaken<S> {
   const TranslatorBehindRelay._(this.readsVersion, this.eventVersion);
 
-  /// A translator reading [readsVersion] behind an event at [eventVersion];
-  /// null unless [eventVersion] is the newer, since an event older than
-  /// every version a translator reads is [EventUnreadable].
+  /// A translator whose newest version is [readsVersion] behind an event at
+  /// [eventVersion]; null unless [eventVersion] is the newer. An event on an
+  /// older version is one the translator still reads; only bytes no version
+  /// of it reads are [EventUnreadable].
   static TranslatorBehindRelay<S>? of<S>({
     required int readsVersion,
     required int eventVersion,

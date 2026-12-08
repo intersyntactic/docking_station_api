@@ -53,7 +53,7 @@ A translator's `step` gives one `StepTaken` per event:
 | Case | What it means |
 |---|---|
 | `EventTranslated` | The event as a translated event above, and the state after it |
-| `EventUnreadable` | A body no version of this translator reads; decided once, not admitted, with the state unchanged and no reason kept |
+| `EventUnreadable` | A body no version of this translator reads (an older version still in the log is one it reads); decided once, not admitted, with the state unchanged and no reason kept |
 | `TranslatorBehindRelay` | The event is a newer version of the wire than this translator reads; nothing decides it until a translator that reads it is deployed |
 
 A throw from `step` is a bug, never how a translator says it can't read
