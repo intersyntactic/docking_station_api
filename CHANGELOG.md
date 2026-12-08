@@ -2,6 +2,38 @@ Each version is tagged `is_docking_station_api-vX.Y.Z` on the commit it is
 published from. Versions up to 0.3.0 were published as
 `is_admission_vocabulary` and are tagged `is_admission_vocabulary-vX.Y.Z`.
 
+## 0.25.0
+
+The api half of running a module's translator as its own program, from the
+station's runtime-module design (docking_station
+`doc/runtime-module-station.md`, section 7) and whatsapp_module's
+`doc/runtime-module.md`, section 1. On is_content_id ^0.2.1, for `BuildId`.
+
+- Breaking: `TranslatesRelayedEvents.step` returns a `StepTaken<S>`:
+  `EventTranslated(state, event)`, `EventUnreadable()` for a body no
+  version of the translator reads, or `TranslatorBehindRelay` for an event
+  on a newer version of its source's wire than the translator reads. A throw
+  is no longer how a translator says it can't read an event. Every module
+  changes its `step`.
+- New: `TranslationAnswer`, a translator program's answer to one relayed
+  event, with `encodeTranslationAnswer` and `decodeTranslationAnswer`:
+  `{"build": "sha256:<hex>", "translated": <translated event>}` or
+  `{"build": ..., "case": "nothing-to-admit" | "event-unreadable" |
+  "before-module-started"}`.
+- New: `translatedKind`, `translatorStartedKind` and
+  `translatorDeployedKind` on `RelayedEventSource`, naming
+  `<source>-translated`, `<source>-translator-started` and
+  `<source>-translator-deployed`.
+- New not-admitted decisions: `RelayedEventUnreadable`
+  (`relayed-event-unreadable`), `EventBeforeModuleStarted`
+  (`event-before-module-started`) and `AnswerUnreadable`
+  (`answer-unreadable`), whose `event` names the answer's entry.
+- Breaking: `NoTranslatorForSource` and its `no-translator-for-source` wire
+  are gone. A relayed event whose envelope can't be read is
+  `RelayedEventUnreadable`.
+- Not yet: `DecidedAtEvent.event` and `CallSettingsChosen.event` keep their
+  names until the station reads answers, when they become `answer`.
+
 ## 0.24.0
 
 On checked_json ^0.6.0 (from ^0.5.0), with the vocabularies that moved to

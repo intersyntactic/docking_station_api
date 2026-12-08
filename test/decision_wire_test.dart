@@ -201,8 +201,10 @@ List<AdmissionDecision> everyDecision(DecidedBy by) {
       addressInExternalSystem: addressInExternalSystem,
       key: key,
     ),
-    NoTranslatorForSource(event, by: by),
     TranslatorFoundNothing(event, by: by),
+    RelayedEventUnreadable(event, by: by),
+    EventBeforeModuleStarted(event, by: by),
+    AnswerUnreadable(event, by: by),
     DuplicateEvent(
       event,
       by: by,
@@ -533,8 +535,10 @@ void main() {
         (jsonDecode(_text(encodeDecision(decision))) as Map)['why'] as String;
     expect(
       [
-        why(NoTranslatorForSource(event, by: DecidedBy.rules)),
         why(TranslatorFoundNothing(event, by: DecidedBy.rules)),
+        why(RelayedEventUnreadable(event, by: DecidedBy.rules)),
+        why(EventBeforeModuleStarted(event, by: DecidedBy.rules)),
+        why(AnswerUnreadable(event, by: DecidedBy.rules)),
         for (final decline in [
           AddressNotAdmittedToMission.new,
           SaidStartsNoTurn.new,
@@ -552,8 +556,10 @@ void main() {
           ),
       ],
       [
-        'no-translator-for-source',
         'translator-found-nothing',
+        'relayed-event-unreadable',
+        'event-before-module-started',
+        'answer-unreadable',
         'address-not-admitted-to-mission',
         'said-starts-no-turn',
         'judged-message-has-no-trajectory',
@@ -809,7 +815,7 @@ void main() {
         {
           'event': _a,
           'by': 'rules',
-          'why': 'no-translator-for-source',
+          'why': 'translator-found-nothing',
           'key': 'k',
         },
       ),
@@ -819,7 +825,7 @@ void main() {
       ),
       (
         DockingStationEntryKind.eventNotAdmittedToMission,
-        {'event': _a, 'why': 'no-translator-for-source'},
+        {'event': _a, 'why': 'translator-found-nothing'},
       ),
       (DockingStationEntryKind.missionEnded, {'event': _a, 'by': 'rules'}),
       (
@@ -836,7 +842,7 @@ void main() {
       ),
       (
         Kind.parse('event')!,
-        {'event': _a, 'by': 'rules', 'why': 'no-translator-for-source'},
+        {'event': _a, 'by': 'rules', 'why': 'translator-found-nothing'},
       ),
       // A close is never admitted, and only a close closes a trajectory.
       (

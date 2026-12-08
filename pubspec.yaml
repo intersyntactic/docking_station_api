@@ -3,7 +3,7 @@ description: >-
   The docking station's contract: what other parts of intersyntactic import
   to speak with it. The events a module translates for it, the decisions
   it records, and how both are encoded in the logbook.
-version: 0.24.0
+version: 0.25.0
 repository: https://github.com/intersyntactic/docking_station_api
 
 environment:
@@ -14,7 +14,7 @@ dependencies:
   is_annotation_shapes: ^0.8.0
   # trajectory_followers.dart takes ObjectId from here alone, so the airlock
   # that imports it reaches no logbook code at all.
-  is_content_id: ^0.2.0
+  is_content_id: ^0.2.1
   # What people said and where replies go, declared there alone, so every
   # package shares one type.
   is_conversation_vocabulary: ^0.8.0
