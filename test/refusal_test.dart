@@ -101,8 +101,6 @@ final class _RefusalBreakFinder extends RecursiveAstVisitor<void> {
 
 const _sent = 'SENT-TEXT-7f3a';
 
-final _build = 'sha256:${'d' * 64}';
-
 final _choice = CallSettingsChosen(
   event: ObjectId.parse('a' * 64)!,
   chooser: ActorId.parse('teams:t/p')!,
@@ -325,33 +323,6 @@ void main() {
         () => decodeTranslatedEvent(
           translated.withFields({
             'replyEndpoint': {_sent: 1},
-          }),
-        ),
-      ),
-      'answer build': _refusal(
-        () => decodeTranslationAnswer(
-          JsonObject.of({'build': 'sha256:$_sent', 'case': 'nothing-to-admit'}),
-        ),
-      ),
-      'answer case': _refusal(
-        () => decodeTranslationAnswer(
-          JsonObject.of({'build': _build, 'case': _sent}),
-        ),
-      ),
-      'answer key': _refusal(
-        () =>
-            decodeTranslationAnswer(JsonObject.of({'build': _build, _sent: 1})),
-      ),
-      'answer translated': _refusal(
-        () => decodeTranslationAnswer(
-          JsonObject.of({'build': _build, 'translated': _sent}),
-        ),
-      ),
-      'answer translated case': _refusal(
-        () => decodeTranslationAnswer(
-          JsonObject.of({
-            'build': _build,
-            'translated': translated.withFields({'case': _sent}),
           }),
         ),
       ),

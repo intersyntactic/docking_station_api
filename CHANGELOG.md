@@ -2,6 +2,22 @@ Each version is tagged `is_docking_station_api-vX.Y.Z` on the commit it is
 published from. Versions up to 0.3.0 were published as
 `is_admission_vocabulary` and are tagged `is_admission_vocabulary-vX.Y.Z`.
 
+## 0.27.0
+
+Translators run inside the docking station, so nothing writes or reads a
+translator program's answers.
+
+- Breaking: removed `TranslationAnswer` and its cases,
+  `encodeTranslationAnswer`, `decodeTranslationAnswer` and
+  `TranslatorEntryKinds` (`translatedKind`, `translatorStartedKind`,
+  `translatorDeployedKind`).
+- Breaking: removed the decisions `EventBeforeModuleStarted`
+  (`event-before-module-started`) and `AnswerUnreadable`
+  (`answer-unreadable`). A decision entry with either `why` no longer
+  decodes.
+- Unchanged: `StepTaken` with `EventTranslated`, `EventUnreadable` and
+  `TranslatorBehindRelay`, and `RelayedEventUnreadable`.
+
 ## 0.26.0
 
 On is_conversation_vocabulary ^0.9.0 (from ^0.8.0), for the checked_json

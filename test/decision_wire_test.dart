@@ -203,8 +203,6 @@ List<AdmissionDecision> everyDecision(DecidedBy by) {
     ),
     TranslatorFoundNothing(event, by: by),
     RelayedEventUnreadable(event, by: by),
-    EventBeforeModuleStarted(event, by: by),
-    AnswerUnreadable(event, by: by),
     DuplicateEvent(
       event,
       by: by,
@@ -537,8 +535,6 @@ void main() {
       [
         why(TranslatorFoundNothing(event, by: DecidedBy.rules)),
         why(RelayedEventUnreadable(event, by: DecidedBy.rules)),
-        why(EventBeforeModuleStarted(event, by: DecidedBy.rules)),
-        why(AnswerUnreadable(event, by: DecidedBy.rules)),
         for (final decline in [
           AddressNotAdmittedToMission.new,
           SaidStartsNoTurn.new,
@@ -558,8 +554,6 @@ void main() {
       [
         'translator-found-nothing',
         'relayed-event-unreadable',
-        'event-before-module-started',
-        'answer-unreadable',
         'address-not-admitted-to-mission',
         'said-starts-no-turn',
         'judged-message-has-no-trajectory',

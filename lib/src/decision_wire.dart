@@ -91,8 +91,6 @@ import 'translated_event_wire.dart';
           json['message'] = message.value;
         case TranslatorFoundNothing() ||
             RelayedEventUnreadable() ||
-            EventBeforeModuleStarted() ||
-            AnswerUnreadable() ||
             AddressNotAdmittedToMission() ||
             SaidStartsNoTurn() ||
             JudgedMessageHasNoTrajectory() ||
@@ -127,8 +125,6 @@ String _why(EventNotAdmittedToMission declined) =>
 enum _NotAdmittedWhy {
   translatorFoundNothing('translator-found-nothing'),
   relayedEventUnreadable('relayed-event-unreadable'),
-  eventBeforeModuleStarted('event-before-module-started'),
-  answerUnreadable('answer-unreadable'),
   duplicateEvent('duplicate-event'),
   addressNotAdmittedToMission('address-not-admitted-to-mission'),
   saidStartsNoTurn('said-starts-no-turn'),
@@ -152,8 +148,6 @@ enum _NotAdmittedWhy {
       switch (declined) {
         TranslatorFoundNothing() => translatorFoundNothing,
         RelayedEventUnreadable() => relayedEventUnreadable,
-        EventBeforeModuleStarted() => eventBeforeModuleStarted,
-        AnswerUnreadable() => answerUnreadable,
         DuplicateEvent() => duplicateEvent,
         AddressNotAdmittedToMission() => addressNotAdmittedToMission,
         SaidStartsNoTurn() => saidStartsNoTurn,
@@ -369,8 +363,6 @@ EventNotAdmittedToMission? _notAdmitted(
   final unaddressed = switch (why) {
     _NotAdmittedWhy.translatorFoundNothing => TranslatorFoundNothing.new,
     _NotAdmittedWhy.relayedEventUnreadable => RelayedEventUnreadable.new,
-    _NotAdmittedWhy.eventBeforeModuleStarted => EventBeforeModuleStarted.new,
-    _NotAdmittedWhy.answerUnreadable => AnswerUnreadable.new,
     _NotAdmittedWhy.duplicateEvent ||
     _NotAdmittedWhy.addressNotAdmittedToMission ||
     _NotAdmittedWhy.saidStartsNoTurn ||
@@ -390,9 +382,7 @@ EventNotAdmittedToMission? _notAdmitted(
   if (addressInExternalSystem == null || key == null) return null;
   switch (why) {
     case _NotAdmittedWhy.translatorFoundNothing ||
-        _NotAdmittedWhy.relayedEventUnreadable ||
-        _NotAdmittedWhy.eventBeforeModuleStarted ||
-        _NotAdmittedWhy.answerUnreadable:
+        _NotAdmittedWhy.relayedEventUnreadable:
       return null;
     case _NotAdmittedWhy.duplicateEvent:
       final of = _read(json.raw('of'), ObjectId.parse);

@@ -59,17 +59,6 @@ A translator's `step` gives one `StepTaken` per event:
 A throw from `step` is a bug, never how a translator says it can't read
 something.
 
-## A translator program's answers
-
-A module run as its own program writes one `<source>-translated` entry per
-relayed event, a `TranslationAnswer`: the `BuildId` that answered, and the
-event translated (`AnswerTranslated`), nothing to admit
-(`AnswerNothingToAdmit`), a body it can't read (`AnswerEventUnreadable`), or
-an event from before it started (`AnswerBeforeModuleStarted`).
-`encodeTranslationAnswer` and `decodeTranslationAnswer` write and read it,
-strictly. A source's `translatedKind`, `translatorStartedKind` and
-`translatorDeployedKind` name the kinds such a program writes.
-
 ## Decisions out
 
 The docking station records one entry per event, each of a kind in
