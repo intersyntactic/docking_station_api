@@ -27,6 +27,7 @@ import 'package:is_shapes/is_shapes.dart' show ActorId, TrajectoryId;
 
 import 'call_settings_chosen.dart' show HowCallSettingsWereChosen;
 import 'whether_for_the_agent.dart';
+import 'whether_said_by_a_person.dart';
 
 /// A module's translator of its relay's events into the docking station's
 /// terms: one [StepTaken] per event, carrying state from one event to the
@@ -206,6 +207,7 @@ final class MessageSaid extends AdmissibleEvent {
     required this.node,
     required this.conversationKind,
     required this.forTheAgent,
+    required this.byAPerson,
   });
 
   /// What was said.
@@ -221,6 +223,11 @@ final class MessageSaid extends AdmissibleEvent {
   /// read from [conversationKind], since one kind of conversation delivers
   /// differently in different external systems.
   final WhetherForTheAgent forTheAgent;
+
+  /// Whether a person or a bot said it, as the module that translated it can
+  /// tell from the external system's own flag. Each reader decides what
+  /// [WhetherSaidByAPerson.notKnown] counts as, never this type.
+  final WhetherSaidByAPerson byAPerson;
 
   @override
   ActorId get from => node.author;

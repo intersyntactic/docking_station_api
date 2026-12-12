@@ -29,6 +29,7 @@ import 'refusal.dart';
 import 'translated_event.dart';
 import 'translated_event_case.dart';
 import 'whether_for_the_agent.dart';
+import 'whether_said_by_a_person.dart';
 
 /// Every node shape a translated event can carry, by the field it travels in,
 /// as each node's package names them. A `shape` is one namespace across every
@@ -50,7 +51,8 @@ const translatedEventNodeShapes = <String, Set<String>>{
 /// `<reply endpoint>` is as `encodeReplyEndpoint` writes it.
 ///
 /// `<case>` and its fields are `message-said`, with `"node"`, a
-/// [UserSaid], `"conversationKind"` and `"forTheAgent"`; `message-changed`, with `"from"?`, `"message"` and
+/// [UserSaid], `"conversationKind"`, `"forTheAgent"` and `"byAPerson"`;
+/// `message-changed`, with `"from"?`, `"message"` and
 /// `"change"`, a [WhatChanged]; `actors-joined-address`, with `"from"?` and
 /// `"joiners"`; `shown-message-judged`, with `"from"`, `"to"` and
 /// `"verdict"`, a [VerdictOnShownMessage]; `person-chose-call-settings`,
@@ -67,11 +69,18 @@ JsonObject encodeTranslatedEvent(AddressedEvent event) => JsonObject.of({
     'replyEndpoint': encodeReplyEndpoint(endpoint),
   'key': event.key.value,
   ...switch (event) {
-    MessageSaid(:final node, :final conversationKind, :final forTheAgent) => {
-      'node': node.toJson(),
-      'conversationKind': conversationKind.wire,
-      'forTheAgent': forTheAgent.wire,
-    },
+    MessageSaid(
+      :final node,
+      :final conversationKind,
+      :final forTheAgent,
+      :final byAPerson,
+    ) =>
+      {
+        'node': node.toJson(),
+        'conversationKind': conversationKind.wire,
+        'forTheAgent': forTheAgent.wire,
+        'byAPerson': byAPerson.wire,
+      },
     MessageChanged(:final from, :final message, :final change) => {
       'from': ?from?.value,
       'message': message.value,
@@ -169,10 +178,23 @@ AddressedEvent decodeTranslatedEvent(JsonObject json) {
           RefusedPart.node,
           () => UserSaid.fromJson(json.object('node')),
         ),
-        conversationKind: _conversationKind(json),
-        forTheAgent: _forTheAgent(json),
+        conversationKind: parsedOrRefused(
+          json,
+          RefusedPart.conversationKind,
+          ConversationKind.parse,
+        ),
+        forTheAgent: parsedOrRefused(
+          json,
+          RefusedPart.forTheAgent,
+          WhetherForTheAgent.parse,
+        ),
+        byAPerson: parsedOrRefused(
+          json,
+          RefusedPart.byAPerson,
+          WhetherSaidByAPerson.parse,
+        ),
       ),
-      const {'node', 'conversationKind', 'forTheAgent'},
+      const {'node', 'conversationKind', 'forTheAgent', 'byAPerson'},
     ),
     TranslatedEventCase.messageChanged => (
       MessageChanged(
@@ -283,29 +305,4 @@ AddressedEvent decodeTranslatedEvent(JsonObject json) {
     }
   }
   return event;
-}
-
-/// The `conversationKind` of something said. An entry written before the
-/// field existed has none, and reads as [ConversationKind.notKnown]: the
-/// module never said, and such an entry is only ever history, never decided
-/// again. Every entry written now carries it.
-ConversationKind _conversationKind(JsonObject json) {
-  if (!json.has('conversationKind')) return ConversationKind.notKnown;
-  return parsedOrRefused(
-    json,
-    RefusedPart.conversationKind,
-    ConversationKind.parse,
-  );
-}
-
-/// The `forTheAgent` of something said. An entry written before the field
-/// existed has none, and reads as [WhetherForTheAgent.notKnown], as
-/// [_conversationKind] reads a missing kind.
-WhetherForTheAgent _forTheAgent(JsonObject json) {
-  if (!json.has('forTheAgent')) return WhetherForTheAgent.notKnown;
-  return parsedOrRefused(
-    json,
-    RefusedPart.forTheAgent,
-    WhetherForTheAgent.parse,
-  );
 }

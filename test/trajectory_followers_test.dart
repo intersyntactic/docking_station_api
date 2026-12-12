@@ -211,6 +211,7 @@ void main() {
           node: said.node,
           conversationKind: said.conversationKind,
           forTheAgent: said.forTheAgent,
+          byAPerson: said.byAPerson,
         ),
         mission: const StartsMission(),
         trajectoryMakeup: makeup,
