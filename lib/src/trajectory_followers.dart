@@ -383,6 +383,7 @@ DecisionReadForTrajectoryFollowers<M, T> _admitted<M, T>(
     if (json.keys.length == 3 + fields.length && fields.every(json.has)) {
       return null;
     }
+    // no-sent-text: [fields] is this file's field names, never a value read.
     return unreadable(
       'not exactly `event`, `by`, `translatedEvent`, '
       '${fields.map((f) => '`$f`').join(', ')}',
