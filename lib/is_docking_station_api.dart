@@ -3,8 +3,7 @@
 ///
 /// Events in: [TranslatesRelayedEvents], which a module implements, the
 /// [StepTaken] it gives for each relayed event, the [TranslatedEvent] inside
-/// one, and the [TranslationAnswer] a translator program writes for it
-/// (`RelayedEvent`,
+/// one (`RelayedEvent`,
 /// `RelayedEventSource` and `EventKey` come from
 /// is_relayed_event_vocabulary, which a module depends on itself; they are
 /// not exported here). Decisions out:
@@ -30,5 +29,4 @@ export 'src/operator_name.dart';
 export 'src/refusal.dart' show RefusalHoldingNoSentText, RefusedPart;
 export 'src/translated_event.dart';
 export 'src/translated_event_wire.dart';
-export 'src/translation_answer.dart';
 export 'src/whether_for_the_agent.dart';
