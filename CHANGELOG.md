@@ -2,6 +2,17 @@ Each version is tagged `is_docking_station_api-vX.Y.Z` on the commit it is
 published from. Versions up to 0.3.0 were published as
 `is_admission_vocabulary` and are tagged `is_admission_vocabulary-vX.Y.Z`.
 
+## 0.29.0
+
+On is_conversation_vocabulary ^0.10.0 (from ^0.9.0), is_logbook_format
+^0.6.0 (from ^0.5.0) and is_relayed_event_vocabulary ^0.7.0 (from ^0.6.0),
+for the window after r2. It can be held only beside packages that are on
+the same three ranges.
+
+- Breaking only in those ranges: no type or wire of this package changed.
+  This package builds no `GrantedReplyKey` and reads no decision head, the
+  parts conversation 0.10 and format 0.6 changed.
+
 ## 0.28.0
 
 Something said says whether a person or a bot said it. A docking station
