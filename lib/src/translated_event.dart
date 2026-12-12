@@ -76,11 +76,15 @@ final class EventTranslated<S> extends StepTaken<S> {
   final TranslatedEvent event;
 }
 
-/// The event's body can't be read by this translator, nor by any version of
-/// it: bytes no relay of its source writes. It is decided once, not
-/// admitted, like [NothingToAdmit], and the state stays as it was, since
-/// the translator read nothing. It carries no reason, so nothing of the
-/// body can reach the logbook through it.
+/// The event's body is bytes this translator's version of the wire doesn't
+/// read. It is decided once, not admitted, like [NothingToAdmit], and the
+/// state stays as it was, since the translator read nothing. It carries no
+/// reason, so nothing of the body can reach the logbook through it.
+///
+/// A translator reads one version of its source's wire, and a change of
+/// version starts a new logbook lifetime, so every event in a log is on
+/// that version. An event on an older one means a translator was deployed
+/// ahead of its relay, and since this answer is final, that message is lost.
 final class EventUnreadable<S> extends StepTaken<S> {
   const EventUnreadable();
 }
@@ -88,14 +92,14 @@ final class EventUnreadable<S> extends StepTaken<S> {
 /// The event names a version of its source's wire, [eventVersion], newer
 /// than the one this translator reads, [readsVersion]: a newer translator
 /// can read it, so nothing may decide it yet. Whoever steps the translator
-/// stops at this event until a translator that reads it is deployed, and
-/// keeps no state for it.
+/// stops at this event and keeps no state for it. It catches a newer relay
+/// deployed into a lifetime whose translator reads an older version.
 final class TranslatorBehindRelay<S> extends StepTaken<S> {
   const TranslatorBehindRelay._(this.readsVersion, this.eventVersion);
 
   /// A translator reading [readsVersion] behind an event at [eventVersion];
-  /// null unless [eventVersion] is the newer, since an event older than
-  /// every version a translator reads is [EventUnreadable].
+  /// null unless [eventVersion] is the newer. An event on an older version
+  /// is [EventUnreadable].
   static TranslatorBehindRelay<S>? of<S>({
     required int readsVersion,
     required int eventVersion,
@@ -103,7 +107,7 @@ final class TranslatorBehindRelay<S> extends StepTaken<S> {
       ? TranslatorBehindRelay._(readsVersion, eventVersion)
       : null;
 
-  /// The newest version of the wire this translator reads.
+  /// The version of the wire this translator reads.
   final int readsVersion;
 
   /// The version the event says it is.
