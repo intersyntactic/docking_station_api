@@ -56,7 +56,49 @@ final said = MessageSaid(
   node: UserSaid(author: from, source: message, text: 'hi'),
   conversationKind: ConversationKind.groupChat,
   forTheAgent: WhetherForTheAgent.mentionsTheAgent,
+  byAPerson: WhetherSaidByAPerson.saidByAPerson,
 );
+
+/// [said] with each field given, and the rest as [said] has them.
+MessageSaid saidWith({
+  ConversationKind? conversationKind,
+  WhetherForTheAgent? forTheAgent,
+  WhetherSaidByAPerson? byAPerson,
+}) => MessageSaid(
+  addressInExternalSystem: said.addressInExternalSystem,
+  containingAddress: said.containingAddress,
+  addressedTo: said.addressedTo,
+  replyEndpoint: said.replyEndpoint,
+  key: said.key,
+  node: said.node,
+  conversationKind: conversationKind ?? said.conversationKind,
+  forTheAgent: forTheAgent ?? said.forTheAgent,
+  byAPerson: byAPerson ?? said.byAPerson,
+);
+
+MessageSaid _readBack(MessageSaid event) => decodeTranslatedEvent(
+  JsonObject.decode(jsonEncode(encodeTranslatedEvent(event))),
+) as MessageSaid; // cast-ok: a message-said always decodes as one.
+
+/// That [field] of [said] is refused when missing or any of [wrong].
+void _refusedWhenMissingOr(String field, List<Object?> wrong) {
+  final good = JsonObject.decode(jsonEncode(encodeTranslatedEvent(said)));
+  test('a missing `$field` is refused', () {
+    expect(
+      () => decodeTranslatedEvent(good.without({field})),
+      throwsA(isA<FormatException>()),
+    );
+  });
+  test('a `$field` it does not know is refused, not read as not known', () {
+    for (final value in wrong) {
+      expect(
+        () => decodeTranslatedEvent(good.withFields({field: value})),
+        throwsA(isA<FormatException>()),
+        reason: '$value',
+      );
+    }
+  });
+}
 
 final joined = ActorsJoinedAddress.of(
   addressInExternalSystem: containingAddress,
@@ -253,90 +295,39 @@ const _replyEndpointField =
 
 void main() {
   group('the kind of conversation something said was in', () {
-    MessageSaid saidIn(ConversationKind kind) => MessageSaid(
-      addressInExternalSystem: addressInExternalSystem,
-      containingAddress: containingAddress,
-      addressedTo: bot,
-      replyEndpoint: replyEndpoint,
-      key: key,
-      node: said.node,
-      conversationKind: kind,
-      forTheAgent: said.forTheAgent,
-    );
-
     test('every kind reads back as itself', () {
       for (final kind in ConversationKind.values) {
-        final read = decodeTranslatedEvent(
-          JsonObject.decode(jsonEncode(encodeTranslatedEvent(saidIn(kind)))),
-        );
-        expect((read as MessageSaid).conversationKind, kind);
-      }
-    });
-
-    test('an entry written before the field existed reads as not known', () {
-      final json = JsonObject.decode(jsonEncode(encodeTranslatedEvent(said)))
-          .without(const {'conversationKind'});
-      final read = decodeTranslatedEvent(json) as MessageSaid;
-      expect(read.conversationKind, ConversationKind.notKnown);
-    });
-
-    test('a kind it does not know is refused, not read as not known', () {
-      for (final wrong in <Object?>['channel', '', 1, null]) {
-        final json = JsonObject.decode(jsonEncode(encodeTranslatedEvent(said)))
-            .withFields({'conversationKind': wrong});
         expect(
-          () => decodeTranslatedEvent(json),
-          throwsA(isA<FormatException>()),
-          reason: '$wrong',
+          _readBack(saidWith(conversationKind: kind)).conversationKind,
+          kind,
         );
       }
     });
+    _refusedWhenMissingOr('conversationKind', ['channel', '', 1, null]);
   });
 
   group('whether something said is for the agent', () {
-    MessageSaid saidWith(WhetherForTheAgent forTheAgent) => MessageSaid(
-      addressInExternalSystem: addressInExternalSystem,
-      containingAddress: containingAddress,
-      addressedTo: bot,
-      replyEndpoint: replyEndpoint,
-      key: key,
-      node: said.node,
-      conversationKind: said.conversationKind,
-      forTheAgent: forTheAgent,
-    );
-
     test('every value reads back as itself, and has its own wire name', () {
       expect({
         for (final value in WhetherForTheAgent.values) value.wire,
       }, hasLength(WhetherForTheAgent.values.length));
-      for (final forTheAgent in WhetherForTheAgent.values) {
-        final read = decodeTranslatedEvent(
-          JsonObject.decode(
-            jsonEncode(encodeTranslatedEvent(saidWith(forTheAgent))),
-          ),
-        );
-        expect((read as MessageSaid).forTheAgent, forTheAgent);
+      for (final value in WhetherForTheAgent.values) {
+        expect(_readBack(saidWith(forTheAgent: value)).forTheAgent, value);
       }
     });
+    _refusedWhenMissingOr('forTheAgent', ['mentioned', '', true, null]);
+  });
 
-    test('an entry written before the field existed reads as not known', () {
-      final json = JsonObject.decode(jsonEncode(encodeTranslatedEvent(said)))
-          .without(const {'forTheAgent'});
-      final read = decodeTranslatedEvent(json) as MessageSaid;
-      expect(read.forTheAgent, WhetherForTheAgent.notKnown);
-    });
-
-    test('a value it does not know is refused, not read as not known', () {
-      for (final wrong in <Object?>['mentioned', '', true, null]) {
-        final json = JsonObject.decode(jsonEncode(encodeTranslatedEvent(said)))
-            .withFields({'forTheAgent': wrong});
-        expect(
-          () => decodeTranslatedEvent(json),
-          throwsA(isA<FormatException>()),
-          reason: '$wrong',
-        );
+  group('whether a person or a bot said something', () {
+    test('every value reads back as itself, and has its own wire name', () {
+      expect({
+        for (final value in WhetherSaidByAPerson.values) value.wire,
+      }, hasLength(WhetherSaidByAPerson.values.length));
+      for (final value in WhetherSaidByAPerson.values) {
+        expect(_readBack(saidWith(byAPerson: value)).byAPerson, value);
       }
     });
+    _refusedWhenMissingOr('byAPerson', ['bot', 'person', '', true, null]);
   });
 
   test('an admission that starts a mission and its first trajectory', () {
@@ -353,7 +344,8 @@ void main() {
       '$_replyEndpointField,'
       '"key":"message:1","node":{"shape":"UserSaid","author":"teams:t/p",'
       '"source":"19:x;messageid=1|1","text":"hi"},'
-      '"conversationKind":"group-chat","forTheAgent":"mentions-the-agent"},'
+      '"conversationKind":"group-chat","forTheAgent":"mentions-the-agent",'
+      '"byAPerson":"said-by-a-person"},'
       '"startsTrajectory":true,"startsMission":true,'
       '"trajectoryMakeup":{"tools":"all"},"startsTurn":true}',
     );
@@ -618,6 +610,9 @@ void main() {
         'source': 'c|1',
         'text': 'hi',
       },
+      'conversationKind': 'not-known',
+      'forTheAgent': 'not-known',
+      'byAPerson': 'not-known',
     };
     final good = {
       'decisionFormat': 2,

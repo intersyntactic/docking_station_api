@@ -284,6 +284,10 @@ void main() {
       'event case': _refusal(
         () => decodeTranslatedEvent(translated.withFields({'case': _sent})),
       ),
+      'said by a person': _refusal(
+        () =>
+            decodeTranslatedEvent(translated.withFields({'byAPerson': _sent})),
+      ),
       'event key': _refusal(
         () => decodeTranslatedEvent(translated.withFields({_sent: 1})),
       ),

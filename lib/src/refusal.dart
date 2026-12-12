@@ -50,6 +50,7 @@ enum RefusedPart {
   joinersNonEmpty('joiners', 'a list of one or more'),
   conversationKind('conversationKind', 'a conversation kind'),
   forTheAgent('forTheAgent', 'whether for the agent'),
+  byAPerson('byAPerson', 'whether said by a person'),
   answerFields('answer', 'exactly `build` and one of `translated` or `case`'),
   answerBuild('build', 'a build id'),
   answerTranslated('translated', 'a JSON object'),

@@ -2,6 +2,23 @@ Each version is tagged `is_docking_station_api-vX.Y.Z` on the commit it is
 published from. Versions up to 0.3.0 were published as
 `is_admission_vocabulary` and are tagged `is_admission_vocabulary-vX.Y.Z`.
 
+## 0.28.0
+
+Something said says whether a person or a bot said it. A docking station
+on 0.28 deploys onto a new logbook: it refuses an admission written under
+0.27.
+
+- Breaking: `MessageSaid` takes a required `byAPerson`, a
+  `WhetherSaidByAPerson` (`saidByAPerson`, `saidByABot`, `notKnown`), which
+  the translator sets from the external system's own flag, such as Slack's
+  `bot_id` or Teams' `from.role`. On the wire it is `"byAPerson"`, with the
+  value `said-by-a-person`, `said-by-a-bot` or `not-known`. Each reader
+  decides what `notKnown` counts as: whether an agent may stay silent
+  treats it as a person, and the hop count treats it as a bot.
+- Breaking: a `message-said` without `"conversationKind"` or
+  `"forTheAgent"` is now refused, where it used to read as `not-known`.
+  Every translator already writes both.
+
 ## 0.27.0
 
 Translators run inside the docking station, so nothing writes or reads a
